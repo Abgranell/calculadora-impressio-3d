@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Preu d'impressió 3D</title>
+<meta name="description" content="Calcula a quin preu vendre una impressió 3D, per a clients i per a amics.">
+<meta name="theme-color" content="#eceeed" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#161a19" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg fill='%230b7a4b'%3E%3Crect x='4' y='22' width='24' height='6' rx='3'/%3E%3Crect x='7' y='14' width='18' height='6' rx='3'/%3E%3Crect x='10' y='6' width='12' height='6' rx='3'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{
+  color-scheme:light dark;
+  --fons:#eceeed; --placa:#fbfcfb; --text:#19201d; --suau:#59645f; --linia:#cfd6d2; --camp:#fff;
+  --accent:#0b7a4b; --sobre-accent:#fff;
+  --c1:#0b7a4b; --c2:#d99a00; --c3:#3f6fb5; --c4:#c2502e; --c5:#7d56a8; --c6:#6f7b76; --c7:#a8466f; --c8:#7fc79f;
+}
+@media (prefers-color-scheme:dark){:root{
+  --fons:#161a19; --placa:#1f2523; --text:#e9eeeb; --suau:#a0aca6; --linia:#39433f; --camp:#171c1a;
+  --accent:#4cc38a; --sobre-accent:#0c1a13;
+  --c1:#35a873; --c2:#e0ab2e; --c3:#6b98d8; --c4:#dd7350; --c5:#a583cc; --c6:#8d9994; --c7:#cf7198; --c8:#a9e3c3;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fons);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-text-size-adjust:100%;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+main{max-width:1040px;margin:0 auto;padding:28px 16px 120px;display:grid;gap:20px}
+h1{font-size:1.6rem;line-height:1.2;margin:0;letter-spacing:-.02em}
+h2{font-size:1.1rem;margin:0 0 14px}
+section,details{background:var(--placa);border:1px solid var(--linia);border-radius:10px;padding:18px;min-width:0}
+.camps{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ample{grid-column:1/-1}
+label,.et{display:block;font-size:.9rem;font-weight:600;margin-bottom:5px}
+.ajuda{color:var(--suau);font-size:.85rem;margin:5px 0 0}
+.camp{display:flex;align-items:center;background:var(--camp);border:1px solid var(--linia);border-radius:7px}
+.camp:focus-within,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.camp input{flex:1;min-width:0;width:100%;border:0;background:none;color:inherit;font:inherit;padding:11px 0 11px 12px;outline:0;font-variant-numeric:tabular-nums}
+.camp span{color:var(--suau);padding:0 12px 0 6px;font-size:.9rem;white-space:nowrap}
+.camp.error{border-color:var(--c4)}
+select{width:100%;font:inherit;color:inherit;background:var(--camp);border:1px solid var(--linia);border-radius:7px;padding:11px 10px;min-height:48px}
+.parell{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.amic{display:flex;gap:12px;align-items:center;border:2px solid var(--linia);border-radius:9px;padding:13px 14px;margin:0;cursor:pointer;font-weight:400}
+.amic:has(input:checked){border-color:var(--accent)}
+.amic b{display:block}.amic small{color:var(--suau);font-size:.85rem;display:block}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);flex:none;margin:0}
+input[type=checkbox]:focus-visible,summary:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.preu{font-size:3.4rem;line-height:1;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:4px 0 8px}
+.nota{margin:0;color:var(--suau)}
+/* El preu, capa a capa */
+.capes{display:flex;flex-direction:column-reverse;gap:2px;height:150px;margin:20px 0 6px;border-bottom:4px solid var(--text)}
+.capes i{display:block;min-height:3px;border-radius:3px;width:62%;margin:0 auto;transition:flex-grow .25s}
+@media (prefers-reduced-motion:reduce){.capes i{transition:none}}
+.linies{list-style:none;margin:14px 0 0;padding:0}
+.linies li{display:grid;grid-template-columns:12px 1fr auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--linia)}
+.linies li:first-child{border-top:0}
+.linies i{width:12px;height:12px;border-radius:3px;margin-top:6px}
+.linies strong{font-variant-numeric:tabular-nums}
+.linies small{grid-column:2/-1;color:var(--suau);font-size:.85rem}
+summary{cursor:pointer;font-weight:650;font-size:1.1rem}
+details>div,details>dl{margin-top:16px}
+dt{font-weight:650;margin-top:14px}dd{margin:2px 0 0;color:var(--suau);max-width:65ch}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--linia);border-radius:7px;padding:10px 14px;min-height:44px;cursor:pointer}
+.barra{position:fixed;inset:auto 0 0 0;background:var(--accent);color:var(--sobre-accent);display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:12px 18px calc(12px + env(safe-area-inset-bottom));text-decoration:none}
+.barra b{font-size:1.6rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (min-width:820px){
+  main{grid-template-columns:1fr 400px;align-items:start;padding-bottom:40px}
+  h1,.sota{grid-column:1/-1}
+  .resultat{position:sticky;top:20px}
+  .barra{display:none}
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>A quin preu ho venc?</h1>
+
+  <section aria-labelledby="t-peca">
+    <h2 id="t-peca">La impressió</h2>
+    <div class="camps">
+      <label class="amic ample"><input type="checkbox" id="amic"><span><b>És per a un amic</b><small id="amic-nota"></small></span></label>
+      <div><label for="material">Material</label><select id="material"></select></div>
+      <div><label for="preuKg">Preu del filament</label><div class="camp"><input id="preuKg" inputmode="decimal" autocomplete="off"><span>€/kg</span></div></div>
+      <div class="ample"><label for="grams">Filament gastat</label><div class="camp"><input id="grams" inputmode="decimal" autocomplete="off"><span>g</span></div>
+        <p class="ajuda">El total que diu Bambu Studio en laminar. Si uses més d'un color amb l'AMS, agafa el total amb la purga i la torre.</p></div>
+      <div class="ample"><span class="et" id="et-temps">Temps d'impressió</span><div class="parell" role="group" aria-labelledby="et-temps">
+        <div class="camp"><input id="hores" inputmode="decimal" autocomplete="off" aria-label="Hores"><span>h</span></div>
+        <div class="camp"><input id="minuts" inputmode="decimal" autocomplete="off" aria-label="Minuts"><span>min</span></div></div></div>
+      <div class="ample"><label for="minutsFeina">La teva feina</label><div class="camp"><input id="minutsFeina" inputmode="decimal" autocomplete="off"><span>min</span></div>
+        <p class="ajuda">Preparar el fitxer, treure suports, polir, embalar. No hi comptis les hores que la impressora treballa sola.</p></div>
+      <div><label for="extres">Extres</label><div class="camp"><input id="extres" inputmode="decimal" autocomplete="off"><span>€</span></div><p class="ajuda">Imants, caixa, enviament.</p></div>
+      <div><label for="peces">Peces que surten</label><div class="camp"><input id="peces" inputmode="numeric" autocomplete="off"><span>u.</span></div><p class="ajuda">Per saber el preu de cada una.</p></div>
+    </div>
+  </section>
+
+  <section class="resultat" id="resultat" aria-labelledby="t-preu">
+    <h2 id="t-preu"></h2>
+    <p class="preu" id="preu" aria-live="polite"></p>
+    <p class="nota" id="nota"></p>
+    <div class="capes" id="capes" aria-hidden="true"></div>
+    <ul class="linies" id="linies"></ul>
+  </section>
+
+  <details class="sota">
+    <summary>Les meves tarifes</summary>
+    <div class="camps" id="tarifes"></div>
+    <div class="camps"><label class="amic ample"><input type="checkbox" id="feinaAmics"><span><b>Cobrar també la feina als amics</b><small>Desmarcat, als amics no els cobres el teu temps.</small></span></label>
+      <div class="ample"><button type="button" id="reinicia">Torna als valors inicials</button><p class="ajuda">Es desa tot en aquest navegador.</p></div></div>
+  </details>
+
+  <details class="sota">
+    <summary>Com es calcula el preu</summary>
+    <dl>
+      <dt>Material</dt><dd>Els grams gastats pel preu del quilo.</dd>
+      <dt>Electricitat</dt><dd>El consum mitjà de la impressora pel temps i pel preu del kWh. Bambu Lab dona 200 W per a la P2S amb PLA a 220 V. Per a ABS i ASA el valor és una estimació, perquè el llit i la cambra van més calents.</dd>
+      <dt>Desgast de la impressora</dt><dd>El que va costar la màquina repartit entre les hores que esperes que duri, més un petit import per hora per a broquets, plaques i altres recanvis.</dd>
+      <dt>Reserva per fallades</dt><dd>Un percentatge sobre els tres costos anteriors. Així les impressions bones paguen les que acaben a les escombraries.</dd>
+      <dt>La teva feina</dt><dd>Els minuts que hi dediques tu pel teu preu per hora.</dd>
+      <dt>Benefici</dt><dd>Un percentatge sobre el cost total. Inclou el que s'hi afegeix en arrodonir cap amunt o en aplicar el preu mínim.</dd>
+      <dt>Comissió</dt><dd>Si vens en una plataforma que cobra comissió, el preu puja prou perquè el benefici no baixi.</dd>
+      <dt>Amics</dt><dd>Paguen material, electricitat, desgast, fallades i extres. No paguen la feina, el benefici, la comissió ni el preu mínim.</dd>
+      <dt>Què no hi entra</dt><dd>L'IVA i altres impostos de la venda, el disseny del model i la llicència. Abans de vendre un model d'un altre autor, comprova que la llicència permeti l'ús comercial.</dd>
+    </dl>
+  </details>
+</main>
+<a class="barra" href="#resultat"><span id="barra-text"></span><b id="barra-preu"></b></a>
+
+<script src="preu.js"></script>
+<script>
+const CLAU = "calculadora-impressio-3d";
+const INICIAL = {
+  peca: { grams: 100, hores: 4, minuts: 0, minutsFeina: 10, extres: 0, peces: 1, amic: false, material: "PLA" },
+  materials: {
+    PLA: { preuKg: 22.99, watts: 200 }, PETG: { preuKg: 15.95, watts: 200 },
+    ABS: { preuKg: 23, watts: 270 }, ASA: { preuKg: 30, watts: 270 },
+    TPU: { preuKg: 40, watts: 200 }, Altre: { preuKg: 25, watts: 200 },
+  },
+  cfg: { preuKwh: 0.25, preuImpressora: 599, vidaHores: 5000, mantenimentHora: 0.05, fallades: 10,
+    preuHora: 12, marge: 40, margeAmics: 0, comissio: 0, minim: 5, arrodoniment: 0.5, feinaAmics: false },
+};
+const TARIFES = [
+  ["preuHora", "La teva hora de feina", "€/h"], ["marge", "Benefici amb clients", "%"],
+  ["margeAmics", "Benefici amb amics", "%"], ["minim", "Preu mínim per a clients", "€"],
+  ["fallades", "Reserva per fallades", "%"], ["comissio", "Comissió de la plataforma", "%"],
+  ["preuKwh", "Preu de l'electricitat", "€/kWh"], ["watts", "Consum mitjà", "W"],
+  ["preuImpressora", "Cost de la impressora", "€"], ["vidaHores", "Vida útil esperada", "h"],
+  ["mantenimentHora", "Manteniment", "€/h"], ["arrodoniment", "Arrodonir cap amunt cada", "€"],
+];
+const $ = (id) => document.getElementById(id);
+const copia = (o) => JSON.parse(JSON.stringify(o));
+const euro = new Intl.NumberFormat("ca-ES", { style: "currency", currency: "EUR" });
+const num = (x, d = 2) => new Intl.NumberFormat("ca-ES", { maximumFractionDigits: d }).format(x);
+
+function carrega() {
+  const base = copia(INICIAL);
+  try {
+    const d = JSON.parse(localStorage.getItem(CLAU)) || {};
+    for (const k of ["peca", "cfg"]) for (const c in base[k]) if (typeof d[k]?.[c] === typeof base[k][c]) base[k][c] = d[k][c];
+    for (const m in base.materials) for (const c in base.materials[m])
+      if (typeof d.materials?.[m]?.[c] === "number") base.materials[m][c] = d.materials[m][c];
+    if (!base.materials[base.peca.material]) base.peca.material = "PLA";
+  } catch { /* sense dades desades o navegació privada */ }
+  return base;
+}
+let estat = carrega();
+const desa = () => { try { localStorage.setItem(CLAU, JSON.stringify(estat)); } catch {} };
+
+// Accepta coma o punt decimal. Buit = 0. Retorna null si no és un número vàlid.
+function llegeix(text) {
+  const t = text.trim().replace(",", ".");
+  if (t === "") return 0;
+  return /^\d*\.?\d*$/.test(t) && t !== "." ? Number(t) : null;
+}
+
+const material = () => estat.materials[estat.peca.material];
+const lloc = (id) => id === "preuKg" || id === "watts" ? material() : id in estat.cfg ? estat.cfg : estat.peca;
+
+for (const [id, nom, unitat] of TARIFES) $("tarifes").insertAdjacentHTML("beforeend",
+  `<div><label for="${id}">${nom}</label><div class="camp"><input id="${id}" inputmode="decimal" autocomplete="off"><span>${unitat}</span></div></div>`);
+for (const m in estat.materials) $("material").add(new Option(m, m));
+
+const CAMPS = ["preuKg", "grams", "hores", "minuts", "minutsFeina", "extres", "peces", ...TARIFES.map((t) => t[0])];
+function omple() {
+  for (const id of CAMPS) {
+    $(id).value = String(lloc(id)[id]).replace(".", ",");
+    $(id).closest(".camp").classList.remove("error");
+    $(id).removeAttribute("aria-invalid");
+  }
+  $("material").value = estat.peca.material;
+  $("amic").checked = estat.peca.amic;
+  $("feinaAmics").checked = estat.cfg.feinaAmics;
+}
+for (const id of CAMPS) {
+  $(id).addEventListener("input", () => {
+    const v = llegeix($(id).value);
+    $(id).closest(".camp").classList.toggle("error", v === null);
+    $(id).toggleAttribute("aria-invalid", v === null);
+    if (v !== null) { lloc(id)[id] = v; desa(); pinta(); }
+  });
+  $(id).addEventListener("focus", () => $(id).select());
+}
+$("material").addEventListener("change", (e) => { estat.peca.material = e.target.value; desa(); omple(); pinta(); });
+$("amic").addEventListener("change", (e) => { estat.peca.amic = e.target.checked; desa(); pinta(); });
+$("feinaAmics").addEventListener("change", (e) => { estat.cfg.feinaAmics = e.target.checked; desa(); pinta(); });
+$("reinicia").addEventListener("click", () => {
+  estat = { ...copia(INICIAL), peca: estat.peca }; desa(); omple(); pinta();
+});
+
+function pinta() {
+  const p = estat.peca, c = { ...estat.cfg, watts: material().watts };
+  const hores = p.hores + p.minuts / 60;
+  const entrada = { ...p, hores, preuKg: material().preuKg };
+  const r = calculaPreu(entrada, c);
+  const altre = calculaPreu({ ...entrada, amic: !p.amic }, c);
+
+  const titol = p.amic ? "Preu d'amic" : "Preu per a client";
+  $("t-preu").textContent = $("barra-text").textContent = titol;
+  $("preu").textContent = $("barra-preu").textContent = euro.format(r.preu);
+  $("amic-nota").textContent = c.feinaAmics || c.margeAmics > 0
+    ? "Se li apliquen les teves tarifes d'amic." : "Només paga el que et costa, sense feina ni benefici.";
+  $("nota").textContent = [
+    p.peces > 1 ? `Surt a ${euro.format(r.perPeca)} per peça.` : "",
+    p.amic ? `A un client li cobraries ${euro.format(altre.preu)}.` : `A un amic li cobraries ${euro.format(altre.preu)}.`,
+    r.aplicaMinim ? "S'aplica el teu preu mínim." : "",
+  ].filter(Boolean).join(" ");
+
+  const linies = [
+    ["Material", r.material, `${num(p.grams)} g a ${num(material().preuKg)} €/kg`],
+    ["Electricitat", r.electricitat, `${num(hores)} h × ${num(c.watts)} W a ${num(c.preuKwh, 3)} €/kWh`],
+    ["Desgast de la impressora", r.maquina, `${num(hores)} h a ${num(r.costHoraMaquina, 3)} €/h`],
+    ["Reserva per fallades", r.fallades, `${num(c.fallades)} % de material, electricitat i desgast`],
+    ["La teva feina", r.feina, `${num(p.minutsFeina)} min a ${num(c.preuHora)} €/h`],
+    ["Extres", r.extres, "El que has afegit a mà"],
+    ["Comissió", r.comissio, `${num(c.comissio)} % del preu final`],
+    [r.marge > 0 ? "Benefici" : "Arrodoniment", r.benefici, r.marge > 0 ? `${num(r.marge)} % sobre un cost de ${euro.format(r.cost)}, i arrodonit` : `Sobre un cost de ${euro.format(r.cost)}`],
+  ].map((l, i) => [...l, `var(--c${i + 1})`]).filter((l) => l[1] > 0);
+  $("capes").innerHTML = linies.map((l) => `<i style="flex:${l[1]} 0 0;background:${l[3]}"></i>`).join("");
+  $("linies").innerHTML = linies.map((l) => `<li><i style="background:${l[3]}"></i><span>${l[0]}</span><strong>${euro.format(l[1])}</strong><small>${l[2]}</small></li>`).join("");
+}
+omple(); pinta();
+</script>
+</body>
+</html>
